@@ -1,7 +1,7 @@
 # Bridging the Gap between Air Quality Monitoring Stations and Citizen Science Campaigns with Machine Learning Models
 ### A Case Study in the Brussels-Capital Region
 
-This repository contains the analysis code associated with the paper submitted to *Sustainable Cities and Society*. It provides a data-driven framework for planning and analysing urban NO₂ citizen science campaigns, validated on the [CurieuzenAir](https://curieuzenair.brussels/nl/welkom/) dataset from the Brussels-Capital Region (BCR), Belgium (2,493 sampling locations, autumn 2021).
+This repository contains the analysis code associated with the paper submitted to *Sustainable Cities and Society*. It provides a data-driven framework for planning and analyzing urban NO₂ citizen science campaigns, validated on the [CurieuzenAir](https://curieuzenair.brussels/nl/welkom/) dataset from the Brussels-Capital Region (BCR), Belgium (2,493 sampling locations, autumn 2021).
 
 ---
 ## Citation
