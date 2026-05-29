@@ -10,7 +10,7 @@ If you use this code, please cite the associated paper:
 ```bibtex
 @article{CS_no2_2026,
   title   = {Bridging the Gap between Air Quality Monitoring Stations and Citizen Science Campaigns with Machine Learning Models},
-  author  = {Huang, Yen-Shuo and Aydın , Neşe and Chen, Jia and Llaguno-Munitxa, Maider},
+  author  = {Huang, Yen-Shuo and Aydın, Neşe and Chen, Jia and Llaguno-Munitxa, Maider},
   journal = {under review},
   year    = {2026}
 }
