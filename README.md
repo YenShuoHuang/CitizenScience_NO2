@@ -38,8 +38,7 @@ Implements the k-means sub-sampling strategy for optimising monitoring site sele
 
 Key steps:
 - Load spatial feature matrix with two-row header (item × buffer)
-- Auto-discover and group features into four categories: Built environment, Natural environment, Traffic, and Socio-demographic
-- K-means clustering with silhouette-based *k* selection
+- Auto-discover and group features into four categories: Built environment, Natural environment, Traffic, and Socio-economic
 - Proportional allocation and sub-centroid selection across fractions (5% to 100%)
 - Four regression models trained per fraction: OLS, Random Forest, XGBoost, LightGBM
 
@@ -61,7 +60,7 @@ Key steps:
 ---
 
 ### 3. `CitizenScience_year_prediction.ipynb` — Daily NO₂ Reconstruction with ML
-Reconstructs daily NO₂ concentrations across the BCR for the full year 2021 using monitoring station data augmented with Google Trends search volumes as traffic proxies and a pseudo-label augmentation scheme to incorporate citizen science measurements.
+Reconstructs daily NO₂ concentrations across the BCR for the full year 2021 using Air Quality Monitoring Station (AQMS) data augmented with Google Trends search volumes as traffic proxies and a pseudo-label augmentation scheme to incorporate citizen science measurements.
 
 Three modelling scenarios:
 - **Baseline:** static LUR spatial features + hourly meteorological data
