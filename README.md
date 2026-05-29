@@ -1,10 +1,21 @@
 # Bridging the Gap between Air Quality Monitoring Stations and Citizen Science Campaigns with Machine Learning Models
 ### A Case Study in the Brussels-Capital Region
 
-This repository contains the analysis code associated with the paper submitted to *Sustainable Cities and Society*. It provides a data-driven framework for planning and analysing urban NO₂ citizen science campaigns, validated on the [CurieuzenAir](https://www.leefmilieu.brussels/themas/lucht/curieuzenair) dataset from the Brussels-Capital Region (BCR), Belgium (2,493 sampling locations, autumn 2021).
+This repository contains the analysis code associated with the paper submitted to *Sustainable Cities and Society*. It provides a data-driven framework for planning and analysing urban NO₂ citizen science campaigns, validated on the [CurieuzenAir](https://curieuzenair.brussels/nl/welkom/) dataset from the Brussels-Capital Region (BCR), Belgium (2,493 sampling locations, autumn 2021).
 
 ---
+## Citation
 
+If you use this code, please cite the associated paper:
+```bibtex
+@article{CS_no2_2026,
+  title   = {Bridging the Gap between Air Quality Monitoring Stations and Citizen Science Campaigns with Machine Learning Models},
+  author  = {Huang, Yen-Shuo and Aydın , Neşe and Chen, Jia and Llaguno-Munitxa, Maider},
+  journal = {under review},
+  year    = {2026}
+}
+```
+---
 ## Repository Structure
 
 ```
@@ -14,7 +25,8 @@ CitizenSciecne_NO2/
 ├── CitizenScience_year_data_preparing.ipynb # Meteorological data preparation from VITO UrbClim NetCDF
 ├── CitizenScience_year_prediction.ipynb    # Daily NO₂ reconstruction with ML models + Google Trends
 ├── CitizenScience_ARFIMA.ipynb             # ARFIMA-based daily NO₂ time series reconstruction
-└── README.md
+├── README.md
+└── LICENSE
 ```
 
 ---
@@ -101,7 +113,7 @@ The input data are **not included** in this repository due to size and licensing
 
 | File | Description | Source |
 |---|---|---|
-| `Data.csv` | CurieuzenAir 2021 sampling points with spatial features | [CurieuzenAir / Brussels Environment](https://www.leefmilieu.brussels) |
+| `Data.csv` | CurieuzenAir 2021 sampling points with spatial features | [CurieuzenAir ](https://curieuzenair.brussels/nl/welkom/) |
 | `no2_hourlyBXL_2020-2022.csv` | Hourly NO₂ at BCR monitoring stations | [IRCELINE](https://www.irceline.be) |
 | `AirQualityStations_BXL.csv` | Station metadata and coordinates | [IRCELINE](https://www.irceline.be) |
 | `AirPollution_prediction.csv` | LUR spatial features at station locations | Derived in this study |
@@ -111,13 +123,7 @@ The input data are **not included** in this repository due to size and licensing
 
 ---
 
-## Citation
 
-If you use this code, please cite the associated paper:
-
-> [Authors]. Bridging the gap between air quality monitoring station and citizen science campaign with machine learning models: a lesson in Brussels-Capital Region. *Sustainable Cities and Society* (under review).
-
----
 
 ## License
 
