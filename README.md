@@ -117,7 +117,7 @@ The input data are **not included** in this repository due to size and licensing
 | `no2_hourlyBXL_2020-2022.csv` | Hourly NO₂ at BCR monitoring stations | [IRCELINE](https://www.irceline.be) |
 | `AirQualityStations_BXL.csv` | Station metadata and coordinates | [IRCELINE](https://www.irceline.be) |
 | `AirPollution_prediction.csv` | LUR spatial features at station locations | Derived in this study |
-| `urbclim_brussels_2021_output-002.nc` | Hourly meteorological fields (VITO UrbClim) | [VITO](https://www.vito.be/en/urbclim) |
+| `urbclim_brussels_2021_output-002.nc` | Hourly meteorological fields (VITO UrbClim) | [VITO](https://vito.be/en/applications/urbclim-limit-climate-risks-your-city) |
 | `brussels_trends_2021_BE.csv` | Google Trends search volumes, Belgium 2021 | [Google Trends](https://trends.google.com) |
 | `station_subsets.csv` | Sub-sampled station lists per fraction | Derived in this study |
 
