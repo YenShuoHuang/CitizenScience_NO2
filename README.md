@@ -48,7 +48,7 @@ Key steps:
 ---
 
 ### 2. `CitizenScience_year_data_preparing.ipynb` — Meteorological Data Preparation
-Processes hourly meteorological outputs from the [VITO UrbClim](https://www.vito.be/en/urbclim) model (NetCDF format) for Brussels 2021. Extracts and spatially aggregates temperature (T2M), specific humidity (QV2M), and land surface temperature (LST) to monitoring station locations using Lambert 72 coordinates.
+Processes hourly meteorological outputs from the [VITO UrbClim](https://vito.be/en/applications/urbclim-limit-climate-risks-your-city) model (NetCDF format) for Brussels 2021. Extracts and spatially aggregates temperature (T2M), specific humidity (QV2M), and land surface temperature (LST) to monitoring station locations using Lambert 72 coordinates.
 
 Key steps:
 - Parse UrbClim NetCDF variables on a 301×301 Lambert 72 grid
