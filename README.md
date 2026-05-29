@@ -1,0 +1,124 @@
+# Bridging the Gap between Air Quality Monitoring Stations and Citizen Science Campaigns with Machine Learning Models
+### A Case Study in the Brussels-Capital Region
+
+This repository contains the analysis code associated with the paper submitted to *Sustainable Cities and Society*. It provides a data-driven framework for planning and analysing urban NO₂ citizen science campaigns, validated on the [CurieuzenAir](https://www.leefmilieu.brussels/themas/lucht/curieuzenair) dataset from the Brussels-Capital Region (BCR), Belgium (2,493 sampling locations, autumn 2021).
+
+---
+
+## Repository Structure
+
+```
+CitizenSciecne_NO2/
+│
+├── CitizenScience_subsampling.ipynb        # Campaign site selection via k-means clustering
+├── CitizenScience_year_data_preparing.ipynb # Meteorological data preparation from VITO UrbClim NetCDF
+├── CitizenScience_year_prediction.ipynb    # Daily NO₂ reconstruction with ML models + Google Trends
+├── CitizenScience_ARFIMA.ipynb             # ARFIMA-based daily NO₂ time series reconstruction
+└── README.md
+```
+
+---
+
+## Notebooks
+
+### 1. `CitizenScience_subsampling.ipynb` — Campaign Site Selection
+Implements the k-means sub-sampling strategy for optimising monitoring site selection **prior to any NO₂ measurement**. The approach uses all spatial features across all buffer sizes (25 m to 2,000 m) to cluster candidate locations, then selects the most representative subset for a given target sample size.
+
+Key steps:
+- Load spatial feature matrix with two-row header (item × buffer)
+- Auto-discover and group features into four categories: Built environment, Natural environment, Traffic, and Socio-demographic
+- K-means clustering with silhouette-based *k* selection
+- Proportional allocation and sub-centroid selection across fractions (5% to 100%)
+- Four regression models trained per fraction: OLS, Random Forest, XGBoost, LightGBM
+
+**Main inputs:** `Data.csv` (2,493 CurieuzenAir sampling points with spatial features)
+
+---
+
+### 2. `CitizenScience_year_data_preparing.ipynb` — Meteorological Data Preparation
+Processes hourly meteorological outputs from the [VITO UrbClim](https://www.vito.be/en/urbclim) model (NetCDF format) for Brussels 2021. Extracts and spatially aggregates temperature (T2M), specific humidity (QV2M), and land surface temperature (LST) to monitoring station locations using Lambert 72 coordinates.
+
+Key steps:
+- Parse UrbClim NetCDF variables on a 301×301 Lambert 72 grid
+- Convert temperature from Kelvin to Celsius
+- Project coordinates and perform zonal aggregation per station buffer
+- Export monthly hourly CSV files for downstream modelling
+
+**Main inputs:** `urbclim_brussels_2021_output-002.nc` (UrbClim NetCDF)
+
+---
+
+### 3. `CitizenScience_year_prediction.ipynb` — Daily NO₂ Reconstruction with ML
+Reconstructs daily NO₂ concentrations across the BCR for the full year 2021 using monitoring station data augmented with Google Trends search volumes as traffic proxies and a pseudo-label augmentation scheme to incorporate citizen science measurements.
+
+Three modelling scenarios:
+- **Baseline:** static LUR spatial features + hourly meteorological data
+- **+Trends:** baseline + weekday/weekend label + top 3 principal components of Google Trends (Belgium-scale)
+- **+CS:** +Trends model refined iteratively with citizen science pseudo-labels (weight-constrained to 10% of total training weight)
+
+Models: OLS, Random Forest, XGBoost, LightGBM (5-fold CV, hyperparameter optimisation)  
+Test sets: held-out stations `41CHA1` and `41REG1`; 85% of CurieuzenAir CS points
+
+**Main inputs:** `no2_hourlyBXL_2020-2022.csv`, `AirPollution_prediction.csv`, VITO zonal CSVs, `brussels_trends_2021_BE.csv`, `station_subsets.csv`
+
+---
+
+### 4. `CitizenScience_ARFIMA.ipynb` — ARFIMA Time Series Reconstruction
+Implements the anchor-based ARFIMA reconstruction that propagates daily NO₂ temporal patterns from reference monitoring stations to all citizen science locations using a single campaign-period measurement as a spatial anchor.
+
+Key steps:
+- K-means spatial clustering of CS points and AQMS based on all spatial features
+- Select reference station per cluster (most valid daily observations)
+- Fit ARFIMA(*p*, 0, *q*) to each reference station's daily NO₂ series; estimate long-memory parameter *d* via Geweke–Porter–Hudak log-periodogram regression
+- Anchor-based reconstruction: `ŷᵢ(t) = βₖ · yₛ(t) + δᵢ`
+- Validation: R², RMSE, rRMSE, Pearson *r* against all AQMS
+
+**Main inputs:** `Data.csv`, `AirQualityStations_BXL.csv`, `no2_hourlyBXL_2020-2022.csv`
+
+---
+
+## Dependencies
+
+```bash
+pip install numpy pandas matplotlib scikit-learn xgboost lightgbm statsmodels scipy netCDF4 rasterio cartopy pyproj
+```
+
+| Package | Purpose |
+|---|---|
+| `scikit-learn` | K-means clustering, regression models, cross-validation |
+| `xgboost` | XGBoost regressor |
+| `lightgbm` | LightGBM regressor |
+| `statsmodels` | ARIMA/ARFIMA fitting |
+| `netCDF4` | UrbClim meteorological data |
+| `rasterio` / `cartopy` | Spatial data handling and visualisation |
+| `scipy` | Statistical tests |
+
+---
+
+## Data
+
+The input data are **not included** in this repository due to size and licensing constraints. The following datasets are required:
+
+| File | Description | Source |
+|---|---|---|
+| `Data.csv` | CurieuzenAir 2021 sampling points with spatial features | [CurieuzenAir / Brussels Environment](https://www.leefmilieu.brussels) |
+| `no2_hourlyBXL_2020-2022.csv` | Hourly NO₂ at BCR monitoring stations | [IRCELINE](https://www.irceline.be) |
+| `AirQualityStations_BXL.csv` | Station metadata and coordinates | [IRCELINE](https://www.irceline.be) |
+| `AirPollution_prediction.csv` | LUR spatial features at station locations | Derived in this study |
+| `urbclim_brussels_2021_output-002.nc` | Hourly meteorological fields (VITO UrbClim) | [VITO](https://www.vito.be/en/urbclim) |
+| `brussels_trends_2021_BE.csv` | Google Trends search volumes, Belgium 2021 | [Google Trends](https://trends.google.com) |
+| `station_subsets.csv` | Sub-sampled station lists per fraction | Derived in this study |
+
+---
+
+## Citation
+
+If you use this code, please cite the associated paper:
+
+> [Authors]. Bridging the gap between air quality monitoring station and citizen science campaign with machine learning models: a lesson in Brussels-Capital Region. *Sustainable Cities and Society* (under review).
+
+---
+
+## License
+
+This project is licensed under the MIT License. See `LICENSE` for details.
