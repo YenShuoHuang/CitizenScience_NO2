@@ -21,10 +21,10 @@ If you use this code, please cite the associated paper:
 ```
 CitizenSciecne_NO2/
 │
-├── CitizenScience_subsampling.ipynb        # Campaign site selection via k-means clustering
-├── CitizenScience_year_data_preparing.ipynb # Meteorological data preparation from VITO UrbClim NetCDF
-├── CitizenScience_year_prediction.ipynb    # Daily NO₂ reconstruction with ML models + Google Trends
-├── CitizenScience_ARFIMA.ipynb             # ARFIMA-based daily NO₂ time series reconstruction
+├── 2.1_CitizenScience_subsampling.ipynb        # Section 2.1: Campaign site selection via k-means clustering
+├── 2.2.1_CitizenScience_year_data_preparing.ipynb # Section 2.2.1: Meteorological data preparation from VITO UrbClim NetCDF
+├── 2.2.1_CitizenScience_year_prediction.ipynb    # Section 2.2.1: Daily NO₂ reconstruction with ML models + Google Trends
+├── 2.2.2_CitizenScience_ARFIMA.ipynb             # Section 2.2.2: ARFIMA-based daily NO₂ time series reconstruction
 ├── README.md
 └── LICENSE
 ```
@@ -33,7 +33,7 @@ CitizenSciecne_NO2/
 
 ## Notebooks
 
-### 1. `CitizenScience_subsampling.ipynb` — Campaign Site Selection
+### `2.1_CitizenScience_subsampling.ipynb` — Campaign Site Selection
 Implements the k-means sub-sampling strategy for optimising monitoring site selection **prior to any NO₂ measurement**. The approach uses all spatial features across all buffer sizes (25 m to 2,000 m) to cluster candidate locations, then selects the most representative subset for a given target sample size.
 
 Key steps:
@@ -46,7 +46,7 @@ Key steps:
 
 ---
 
-### 2. `CitizenScience_year_data_preparing.ipynb` — Meteorological Data Preparation
+### `2.2.1_CitizenScience_year_data_preparing.ipynb` — Meteorological Data Preparation
 Processes hourly meteorological outputs from the [VITO UrbClim](https://vito.be/en/applications/urbclim-limit-climate-risks-your-city) model (NetCDF format) for Brussels 2021. Extracts and spatially aggregates temperature (T2M), specific humidity (QV2M), and land surface temperature (LST) to monitoring station locations using Lambert 72 coordinates.
 
 Key steps:
@@ -59,22 +59,23 @@ Key steps:
 
 ---
 
-### 3. `CitizenScience_year_prediction.ipynb` — Daily NO₂ Reconstruction with ML
+### `2.2.1_CitizenScience_year_prediction.ipynb` — Daily NO₂ Reconstruction with ML
 Reconstructs daily NO₂ concentrations across the BCR for the full year 2021 using Air Quality Monitoring Station (AQMS) data augmented with Google Trends search volumes as traffic proxies and a pseudo-label augmentation scheme to incorporate citizen science measurements.
 
 Three modelling scenarios:
 - **Baseline:** static LUR spatial features + hourly meteorological data
 - **+Trends:** baseline + weekday/weekend label + top 3 principal components of Google Trends (Belgium-scale)
 - **+CS:** +Trends model refined iteratively with citizen science pseudo-labels (weight-constrained to 10% of total training weight)
+- **+CS_unc:** +Trends model refined iteratively with citizen science pseudo-labels (without weight-constrained)
 
-Models: OLS, Random Forest, XGBoost, LightGBM (5-fold CV, hyperparameter optimisation)  
+Models: Random Forest, XGBoost, LightGBM (5-fold CV, hyperparameter optimisation)  
 Test sets: held-out stations `41CHA1` and `41REG1`; 85% of CurieuzenAir CS points
 
 **Main inputs:** `no2_hourlyBXL_2020-2022.csv`, `AirPollution_prediction.csv`, VITO zonal CSVs, `brussels_trends_2021_BE.csv`, `station_subsets.csv`
 
 ---
 
-### 4. `CitizenScience_ARFIMA.ipynb` — ARFIMA Time Series Reconstruction
+### `2.2.2_CitizenScience_ARFIMA.ipynb` — ARFIMA Time Series Reconstruction
 Implements the anchor-based ARFIMA reconstruction that propagates daily NO₂ temporal patterns from reference monitoring stations to all citizen science locations using a single campaign-period measurement as a spatial anchor.
 
 Key steps:
