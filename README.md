@@ -9,7 +9,7 @@ This repository contains the analysis code associated with the paper submitted t
 If you use this code, please cite the associated paper:
 ```bibtex
 @article{CS_no2_2026,
-  title   = {Bridging the Gap between Air Quality Monitoring Stations and Citizen Science Campaigns with Machine Learning Models},
+  title   = {Spatiotemporal Air Quality Reconstruction:	Combining Citizen Science and Regulatory Monitoring Station Data},
   author  = {Huang, Yen-Shuo and Aydın, Neşe and Chen, Jia and Llaguno-Munitxa, Maider},
   journal = {under review},
   year    = {2026}
