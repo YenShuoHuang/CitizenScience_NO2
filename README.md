@@ -12,7 +12,7 @@ If you use this code, please cite the associated paper:
 ```bibtex
 @article{Huang2026CSNO2,
   title   = {Spatiotemporal Air Quality Reconstruction: Combining Citizen Science and Regulatory Monitoring Station Data},
-  author  = {Huang, Yen-Shuo and Ayd{\i}n, Ne{\c{s}}e and Chen, Jia and Bou-Zeid, Elie and Llaguno-Munitxa, Maider},
+  author  = {Huang, Yen-Shuo and Ayd{\i}n, Ne{\c{s}}e and Chen, Jia and Llaguno-Munitxa, Maider},
   journal = {Environmental Science \& Technology (under review)},
   year    = {2026}
 }
@@ -34,67 +34,6 @@ CitizenScience_NO2/
 ```
 
 Run the notebooks in this order: `2.1` → `2.2.1` → `2.2.2` → `2.2.3`. Notebook `2.2.3` only needs the raw inputs and can also be run on its own.
-
----
-
-## Notebooks
-
-### `2.1_CitizenScience_subsampling.ipynb` — spatial planning and spatial reconstruction
-
-Selects CS sites **before any NO₂ measurement** and estimates how many sites are needed.
-
-1. **Data and period-average wind.** Loads `Data.csv` (two-row header: buffer × item) and adds upwind traffic-emission features `UPW_<item>_<buffer>` for Tnox, Tno2, Tpm10, Tpm25 and Tbc at every buffer. Neighbouring CS sites within 1,000 m are grouped into eight 45° sectors, weighted by exp(−d/300 m) and by the share of campaign hours with wind from each sector (RMI SYNOP, Uccle). `USE_WIND = False` reproduces the analysis without these features.
-2. **Site selection (NO₂-blind).** k-means (k = 2, chosen by silhouette; `RUN_K_SELECTION = True` repeats the scan) on all standardised features at all buffers. Each keep fraction (2 % to 100 %) is allocated proportionally across the clusters. Within each cluster, a second k-means selects the site closest to each sub-centroid.
-3. **Feature optimisation.** Per feature, the buffer with the highest R² against NO₂ is kept, and ln(x) or ln(x+1) is applied where it raises R². Features with R² < 0.1 are excluded.
-4. **Sample size.** Five-fold CV of OLS, XGBoost and LightGBM (randomised hyperparameter search) on every subset. The minimum sample size is the smallest n from which R² stays within ±0.05 of the full-dataset R². The full-dataset 95 % CI criterion is also reported.
-5. **Reproducibility of the feature specification.** Compares the best buffer and residual diagnostics between the full dataset and the 20 % and 50 % subsets.
-
-**Outputs:** `station_subsets_spatial.csv`, `regression_results_all.csv`, `regression_results_best.csv`, `heatmap_R2.png`, `sampling_results.csv`, `table_A1_hyperparameters.csv`, `fig2_sampling_ci_bands.png`, `fig3_r2_difference.png`, `repro_buffer_agreement_<pct>pct.csv`, `repro_r2_scatter_<pct>pct.svg` and `repro_residuals_<item>_<pct>pct.png`. These correspond to Figures 2–3, Table S2, Table S3 and Figure S2 of the paper.
-
----
-
-### `2.2.1_CitizenScience_year_data_preparing.ipynb` — input preparation
-
-1. **Meteorology (VITO UrbClim).** Reads the hourly UrbClim NetCDF for Brussels 2021 (301 × 301 grid, 100 m, Belgian Lambert 72, EPSG:31370). It converts T2M and LST from K to °C and writes monthly or hourly GeoTIFFs of T2M, LST and QV2M. Zonal means around each site are computed in the **QGIS Python console** (T2M and LST: 2,000 m buffers; QV2M: 800 m buffers). The resulting zonal CSVs are read by notebook `2.2.2`.
-2. **Google Trends.** Downloads daily search volumes for 2021 with `pytrends` for the topics in Table S1 (identified by their Google MIDs). It covers four scales (`GEO_ID` = `BE`, `BE-BRU`, `BE-VLG`, `BE-WAL`), joins the two half-year requests by linear rescaling over their overlap, and z-scores each topic. Output: `brussels_trends_2021_<GEO_ID>.csv`. Requests are throttled (`SLEEP_BASE`) to avoid HTTP 429 errors.
-3. **NO₂–Google Trends correlations.** Pearson correlations between daily AQMS NO₂ and each topic at each scale (Figure S3), and PCA of NO₂ and Trends.
-4. **Exploratory plots.** Hourly, weekday/weekend and rush-hour NO₂ profiles.
-5. *(Optional, experimental)* A downloader for 2021 Brussels Mobility traffic counts through the undocumented `request=history` endpoint. It is not used in the paper. Run it in `test` mode first.
-
----
-
-### `2.2.2_CitizenScience_prediction_over_time.ipynb` — daily NO₂ reconstruction with machine learning
-
-Reconstructs daily NO₂ for 2021 with LightGBM and XGBoost trained on the AQMS records.
-
-- **Daily NO₂:** daily means from hourly data. A day counts only if at least 22 of its 24 hours are valid. AQMSs with ≥ 10 % missing days (`41CHA1`, `41REG1`) are held out as test stations.
-- **Scenarios:**
-  - **Baseline**: optimised static features, daily meteorology (T2M, QV2M, LST), daily wind features (speed, sine/cosine of the vector-average direction, steadiness) and daily upwind traffic emissions (`USE_WIND_FEATURES`; cached in `wind_features_daily_cache.csv`).
-  - **+Trends**: Baseline + weekday/weekend label + top `PC_NUMBER = 3` principal components of the Google Trends topics (Belgium scale).
-  - **+CS**: +Trends refined over 5 iterations with weight-constrained pseudo-labels from n CS sites (Cell 10c). The combined weight of all pseudo-labels is fixed at a fraction `ALPHA_CS` (ω in the paper) of the AQMS weight.
-  - **+CS, unconstrained**: as +CS, but each pseudo-label row has weight 1.0 (Cell 10d).
-- **CS subsets** (`station_subsets.csv`): generated in the notebook with the same k-means sub-clustering, for n = 5–500 sites. Sites co-located with the test AQMSs are removed.
-- **Validation:** leave-one-station-out (LOSO) over the 10 training AQMSs, plus evaluation at the two test stations. Metrics: R², RMSE, rRMSE.
-
-**Settings used in the paper:** `ALPHA_CS = 0.1` (main results) and `ALPHA_CS = 0.2` (sensitivity), plus Cell 10d for the unconstrained scheme. Output file names carry the suffix `_02` for ω = 0.2; change the suffix when you change ω.
-
-**Outputs:** `no2_model_summary_daily_<suffix>.csv`, `no2_loso_val_per_station_<label>_<suffix>.csv`, `no2_feature_importance_<label>_<suffix>.csv`, `no2_baseline_vs_trends_daily_<suffix>.png`, the per-station feature-importance figures (`no2_fi_best_*.png`) and CS subset maps (`cs_subset_map_n<n>.png`). These correspond to Tables 2–5, Figure 4, Tables S4–S7 and Figure S4 of the paper.
-
----
-
-### `2.2.3_CitizenScience_anchored-records.ipynb` — transfer of AQMS daily sequences
-
-Tests whether the daily sequences recorded at AQMSs can be transferred to a site that has only a campaign-average CS measurement. No model is trained.
-
-- **Clusters:** k-means on the standardised spatial features. k is the value with the highest silhouette among those with ≥ 2 training AQMSs per cluster (k = 2).
-- **Reference sets:** *city composite* (all other training AQMSs) and *cluster composite* (the other training AQMSs of the site's cluster).
-- **Transfer schemes:**
-  1. *Anchored-records* — reference sequences (gaps linearly interpolated) are standardised, averaged and re-standardised. The resulting pattern is scaled by the mean SD of the reference AQMSs and anchored to the CS measurement over the campaign.
-  2. *Anchored-ARFIMA* — as 1, with each reference sequence replaced by its ARFIMA-modelled sequence. Exact Gaussian maximum likelihood handles missing days without interpolation. p, q ∈ {0, 1, 2} are selected by AIC, and the modelled value on day *t* uses all other observed days (`ARFIMA_KIND = "two-sided"`).
-  3. *Simple-average* — mean of the recorded reference concentrations on each day, without anchoring.
-- **Validation:** leave-one-station-out. Each AQMS in turn is reconstructed from the others and its co-located CS measurement, and scored on all its recorded days of 2021. The test stations are reconstructed from all training AQMSs.
-
-**Outputs** (in `transfer_output/`): `k_selection.csv`, `transfer_all.csv`, `transfer_summary.csv`, `transfer_best_configuration.csv`, `transfer_best_timeseries.png` and `cluster_map.png`. These correspond to Tables 6–7, Figure 5 and Table S8 of the paper.
 
 ---
 
